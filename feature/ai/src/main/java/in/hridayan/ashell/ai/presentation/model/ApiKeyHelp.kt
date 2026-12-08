@@ -59,5 +59,56 @@ fun apiKeyHelpFor(provider: LlmProvider): ApiKeyHelp = remember(provider.id) {
                 R.string.openrouter_api_key_step_4,
             ),
         )
+
+        LlmProvider.DeepSeek -> domesticHelp(
+            UrlConst.URL_DEEPSEEK_API_KEY,
+            UrlConst.URL_DEEPSEEK_CONSOLE,
+        )
+
+        LlmProvider.Qwen -> domesticHelp(
+            UrlConst.URL_QWEN_API_KEY,
+            UrlConst.URL_QWEN_CONSOLE,
+        )
+
+        LlmProvider.Glm -> domesticHelp(
+            UrlConst.URL_GLM_API_KEY,
+            UrlConst.URL_GLM_CONSOLE,
+        )
+
+        LlmProvider.Kimi -> domesticHelp(
+            UrlConst.URL_KIMI_API_KEY,
+            UrlConst.URL_KIMI_CONSOLE,
+        )
+
+        LlmProvider.SiliconFlow -> domesticHelp(
+            UrlConst.URL_SILICONFLOW_API_KEY,
+            UrlConst.URL_SILICONFLOW_CONSOLE,
+        )
+
+        LlmProvider.Custom -> ApiKeyHelp(
+            url = UrlConst.URL_OPENAI_CHAT_COMPLETIONS,
+            displayUrl = UrlConst.URL_OPENAI_COMPATIBLE,
+            firstStepRes = R.string.custom_api_key_step_1,
+            remainingStepRes = listOf(
+                R.string.custom_api_key_step_2,
+                R.string.custom_api_key_step_3,
+                R.string.custom_api_key_step_4,
+            ),
+        )
     }
 }
+
+/**
+ * The domestic services differ only in where the key is issued, so they share one walkthrough:
+ * open the console, create a key, paste it, select the provider.
+ */
+private fun domesticHelp(url: String, displayUrl: String): ApiKeyHelp = ApiKeyHelp(
+    url = url,
+    displayUrl = displayUrl,
+    firstStepRes = R.string.domestic_api_key_step_1,
+    remainingStepRes = listOf(
+        R.string.domestic_api_key_step_2,
+        R.string.domestic_api_key_step_3,
+        R.string.domestic_api_key_step_4,
+    ),
+)

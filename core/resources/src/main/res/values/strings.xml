@@ -207,6 +207,24 @@
     <string name="cloud_models" comment="Settings screen title for managing cloud-based LLM provider API keys">Cloud models</string>
     <string name="cloud_restore_failed" comment="Error toast when downloading/restoring backup from Google Drive fails">Failed to restore from Google Drive</string>
     <string name="cloud_restore_successful" comment="Toast message confirming successful backup restoration from Google Drive">Restored from Google Drive</string>
+    <string name="custom_api_endpoint" comment="Label for the URL field of a user-configured OpenAI-compatible endpoint">Endpoint (base URL)</string>
+    <string name="custom_api_endpoint_placeholder" comment="Example value shown inside the endpoint field of a custom AI endpoint">https://api.example.com/v1</string>
+    <string name="custom_api_headers" comment="Label for the optional extra HTTP headers sent to a custom AI endpoint">Extra headers (optional)</string>
+    <string name="custom_api_headers_placeholder" comment="Example of the one-header-per-line format accepted by the extra headers field">X-Custom-Header: value</string>
+    <string name="custom_api_key_step_1" comment="Step 1 of the custom endpoint setup guide. %1$s = link label">Point aShell You at any server that speaks the %1$s chat-completions API</string>
+    <string name="custom_api_key_step_2" comment="Step 2 of the custom endpoint setup guide">Enter the endpoint base URL, for example https://api.example.com/v1 or http://192.168.1.5:11434/v1</string>
+    <string name="custom_api_key_step_3" comment="Step 3 of the custom endpoint setup guide">Enter the model ID exactly as the server names it, for example gpt-4o-mini or qwen2.5:7b</string>
+    <string name="custom_api_key_step_4" comment="Step 4 of the custom endpoint setup guide">Any non-empty value works as the key for a local server; tap Verify to confirm the endpoint answers</string>
+    <string name="custom_api_model" comment="Label for the model identifier sent to a custom AI endpoint">Model ID</string>
+    <string name="custom_api_model_placeholder" comment="Example value shown inside the model field of a custom AI endpoint">gpt-4o-mini</string>
+    <string name="custom_api_endpoint_unset" comment="Shown in place of the endpoint when a custom endpoint has no URL saved yet">not set</string>
+    <string name="custom_api_model_unset" comment="Shown in place of the model when a custom endpoint has no model saved yet">not set</string>
+    <string name="custom_api_summary" comment="Summary line of a saved custom AI endpoint. %1$s = endpoint, %2$s = model">%1$s · %2$s</string>
+    <string name="custom_api_incomplete" comment="Error shown when a custom AI endpoint is missing its URL or model">Fill in the endpoint and the model ID first</string>
+    <string name="domestic_api_key_step_1" comment="Step 1 of the shared setup guide for domestic AI providers. %1$s = URL">Create an API key at %1$s</string>
+    <string name="domestic_api_key_step_2" comment="Step 2 of the shared setup guide for domestic AI providers">Paste the key below and tap Save — it is verified once, then stored encrypted on this device</string>
+    <string name="domestic_api_key_step_3" comment="Step 3 of the shared setup guide for domestic AI providers">Select this provider under Active provider before using the AI assistant</string>
+    <string name="domestic_api_key_step_4" comment="Step 4 of the shared setup guide for domestic AI providers">Model names follow what the service publishes today; if one is retired, use the Custom API provider with the same endpoint</string>
     <string name="cmd_get_battery_desc" comment="Description for predefined fastboot command: fastboot getvar battery-voltage">Query the current battery charge level</string>
     <string name="cmd_get_battery_title" comment="Predefined fastboot command title: check battery level in fastboot">Battery Level</string>
     <string name="cmd_get_current_slot_desc" comment="Description for predefined fastboot command: fastboot getvar current-slot">Which A/B slot is currently active</string>

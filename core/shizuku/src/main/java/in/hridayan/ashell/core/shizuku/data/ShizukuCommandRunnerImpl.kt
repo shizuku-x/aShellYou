@@ -4,6 +4,7 @@ import ashell.core.shizuku.IShellUserService
 import `in`.hridayan.ashell.core.common.data.provider.DispatcherProvider
 import `in`.hridayan.ashell.core.common.result.runCatchingCancellable
 import `in`.hridayan.ashell.core.shizuku.domain.ShizukuClientToken
+import `in`.hridayan.ashell.core.shizuku.domain.ShizukuCommandOutcome
 import `in`.hridayan.ashell.core.shizuku.domain.ShizukuCommandRunner
 import `in`.hridayan.ashell.core.shizuku.domain.ShizukuServiceError
 import `in`.hridayan.ashell.core.shizuku.domain.ShizukuServiceState
@@ -59,6 +60,57 @@ class ShizukuCommandRunnerImpl @Inject constructor(
             onSuccess = { service -> invokeUninstall(service, packageName, userId, keepData, versionCode) },
             onFailure = { error -> Result.failure(error.asServiceError()) }
         )
+    }
+
+    override suspend fun execute(
+        command: Array<String>,
+        environment: Array<String>?,
+        workingDirectory: String?,
+        timeoutSeconds: Int,
+    ): Result<ShizukuCommandOutcome> = withContext(dispatchers.io) {
+        connector.service().fold(
+            onSuccess = { service ->
+                runCatchingCancellable {
+                    parseOutcome(
+                        service.execute(command, environment, workingDirectory, timeoutSeconds)
+                    )
+                }.recoverCatching { throw it.asServiceError() }
+            },
+            onFailure = { error -> Result.failure(error.asServiceError()) }
+        )
+    }
+
+    override suspend fun privilegedUid(): Result<Int> = withContext(dispatchers.io) {
+        connector.service().fold(
+            onSuccess = { service ->
+                runCatchingCancellable { service.uid }.recoverCatching { throw it.asServiceError() }
+            },
+            onFailure = { error -> Result.failure(error.asServiceError()) }
+        )
+    }
+
+    override suspend fun isRoot(): Result<Boolean> = withContext(dispatchers.io) {
+        connector.service().fold(
+            onSuccess = { service ->
+                runCatchingCancellable { service.isRoot() }.recoverCatching { throw it.asServiceError() }
+            },
+            onFailure = { error -> Result.failure(error.asServiceError()) }
+        )
+    }
+
+    /**
+     * The helper serialises its answer as JSON; anything unreadable is surfaced as the raw text so a
+     * protocol change degrades into "command output" instead of a parse crash.
+     */
+    private fun parseOutcome(raw: String): ShizukuCommandOutcome = runCatching {
+        val json = org.json.JSONObject(raw)
+        ShizukuCommandOutcome(
+            exitCode = json.optInt(KEY_EXIT, UNREADABLE_EXIT_CODE),
+            output = json.optString(KEY_OUTPUT),
+            timedOut = json.optBoolean(KEY_TIMED_OUT, false),
+        )
+    }.getOrElse {
+        ShizukuCommandOutcome(exitCode = UNREADABLE_EXIT_CODE, output = raw, timedOut = false)
     }
 
     private fun invokeUninstall(
@@ -124,5 +176,9 @@ class ShizukuCommandRunnerImpl @Inject constructor(
     private companion object {
         const val UNINSTALL_OK_PREFIX = "0:"
         const val UNINSTALL_FAIL_PREFIX = "1:"
+        const val KEY_EXIT = "exit"
+        const val KEY_OUTPUT = "output"
+        const val KEY_TIMED_OUT = "timedOut"
+        const val UNREADABLE_EXIT_CODE = -1
     }
 }

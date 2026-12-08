@@ -1,0 +1,74 @@
+name: Build Release APK (fork)
+
+# Fork-only: builds a signed release APK without any repository secret by generating a throwaway
+# keystore inside the runner. The app gradle script already reads KEYSTORE_PATH / KEYSTORE_PASSWORD /
+# KEY_ALIAS / KEY_PASSWORD from the environment when CI is set, which GitHub Actions does by default.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-apk-fork
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Generate signing key
+        run: |
+          keytool -genkeypair -noprompt \
+            -keystore "$PWD/keystore.jks" \
+            -storepass ashellyou-fork \
+            -keypass ashellyou-fork \
+            -alias ashellyou \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=aShell You Fork, OU=Shizuku, O=Shizuku, L=Shanghai, ST=Shanghai, C=CN"
+
+      - name: Grant execute permission to Gradle
+        run: chmod +x ./gradlew
+
+      - name: Build Release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/keystore.jks
+          KEYSTORE_PASSWORD: ashellyou-fork
+          KEY_ALIAS: ashellyou
+          KEY_PASSWORD: ashellyou-fork
+          GRADLE_OPTS: -Xmx4g -Dorg.gradle.jvmargs=-Xmx4g
+        run: ./gradlew assembleGithubRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/github/release/*.apk out/ || true
+          ls -l out
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: out/*.apk
+          retention-days: 14

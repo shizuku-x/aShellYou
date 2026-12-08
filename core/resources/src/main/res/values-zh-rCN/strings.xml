@@ -201,6 +201,24 @@
     <string name="cloud_models" comment="Settings screen title for managing cloud-based LLM provider API keys">云端模型</string>
     <string name="cloud_restore_failed" comment="Error toast when downloading/restoring backup from Google Drive fails">无法从 Google Drive 恢复</string>
     <string name="cloud_restore_successful" comment="Toast message confirming successful backup restoration from Google Drive">已从 Google Drive 恢复</string>
+    <string name="custom_api_endpoint" comment="Label for the URL field of a user-configured OpenAI-compatible endpoint">接口地址（base URL）</string>
+    <string name="custom_api_endpoint_placeholder" comment="Example value shown inside the endpoint field of a custom AI endpoint">https://api.example.com/v1</string>
+    <string name="custom_api_headers" comment="Label for the optional extra HTTP headers sent to a custom AI endpoint">额外请求头（可选）</string>
+    <string name="custom_api_headers_placeholder" comment="Example of the one-header-per-line format accepted by the extra headers field">X-Custom-Header: value</string>
+    <string name="custom_api_key_step_1" comment="Step 1 of the custom endpoint setup guide. %1$s = link label">让 aShell You 连接任何兼容 %1$s chat-completions 协议的服务端</string>
+    <string name="custom_api_key_step_2" comment="Step 2 of the custom endpoint setup guide">填写接口地址，例如 https://api.example.com/v1 或 http://192.168.1.5:11434/v1</string>
+    <string name="custom_api_key_step_3" comment="Step 3 of the custom endpoint setup guide">填写服务端使用的模型 ID，必须与服务端名称完全一致，例如 gpt-4o-mini、qwen2.5:7b</string>
+    <string name="custom_api_key_step_4" comment="Step 4 of the custom endpoint setup guide">本地服务可随便填一个非空的 Key；点「验证 API Key」确认接口能正常应答</string>
+    <string name="custom_api_model" comment="Label for the model identifier sent to a custom AI endpoint">模型 ID</string>
+    <string name="custom_api_model_placeholder" comment="Example value shown inside the model field of a custom AI endpoint">gpt-4o-mini</string>
+    <string name="custom_api_endpoint_unset" comment="Shown in place of the endpoint when a custom endpoint has no URL saved yet">未填写</string>
+    <string name="custom_api_model_unset" comment="Shown in place of the model when a custom endpoint has no model saved yet">未填写</string>
+    <string name="custom_api_summary" comment="Summary line of a saved custom AI endpoint. %1$s = endpoint, %2$s = model">%1$s · %2$s</string>
+    <string name="custom_api_incomplete" comment="Error shown when a custom AI endpoint is missing its URL or model">请先填写接口地址和模型 ID</string>
+    <string name="domestic_api_key_step_1" comment="Step 1 of the shared setup guide for domestic AI providers. %1$s = URL">到 %1$s 创建一个 API Key</string>
+    <string name="domestic_api_key_step_2" comment="Step 2 of the shared setup guide for domestic AI providers">把 Key 粘贴到下面点保存——会先验证一次，通过后加密保存在本机</string>
+    <string name="domestic_api_key_step_3" comment="Step 3 of the shared setup guide for domestic AI providers">在「Active provider」里选中这一家，AI 助手才会用它</string>
+    <string name="domestic_api_key_step_4" comment="Step 4 of the shared setup guide for domestic AI providers">模型名以服务商当前发布的为准；某个模型下线了，就用「自定义 API」配同一家的接口地址</string>
     <string name="cmd_get_battery_desc" comment="Description for predefined fastboot command: fastboot getvar battery-voltage">查询当前电池电量</string>
     <string name="cmd_get_battery_title" comment="Predefined fastboot command title: check battery level in fastboot">电池电量</string>
     <string name="cmd_get_current_slot_desc" comment="Description for predefined fastboot command: fastboot getvar current-slot">当前处于活动状态的 A/B 槽位</string>

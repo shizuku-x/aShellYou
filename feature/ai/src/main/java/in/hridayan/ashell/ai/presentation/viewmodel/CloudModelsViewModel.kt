@@ -5,18 +5,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import `in`.hridayan.ashell.ai.presentation.model.CustomEndpointInput
 import `in`.hridayan.ashell.ai.presentation.util.toUserMessage
 import `in`.hridayan.ashell.core.common.domain.model.CloudNetworkException
 import `in`.hridayan.ashell.core.common.domain.provider.LlmProvider
 import `in`.hridayan.ashell.core.common.domain.repository.ApiKeyRepository
+import `in`.hridayan.ashell.core.common.domain.repository.SettingsRepository
 import `in`.hridayan.ashell.core.common.domain.usecase.ai.DeleteApiKeyUseCase
 import `in`.hridayan.ashell.core.common.domain.usecase.ai.SaveApiKeyUseCase
 import `in`.hridayan.ashell.core.common.domain.usecase.ai.VerifyApiKeyUseCase
+import `in`.hridayan.ashell.core.common.settings.SettingsKeys
 import `in`.hridayan.ashell.core.resources.R
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -33,6 +37,7 @@ class CloudModelsViewModel @Inject constructor(
     private val saveApiKeyUseCase: SaveApiKeyUseCase,
     private val deleteApiKeyUseCase: DeleteApiKeyUseCase,
     private val verifyApiKeyUseCase: VerifyApiKeyUseCase,
+    private val settingsRepository: SettingsRepository,
     @param:ApplicationContext private val appContext: Context
 ) : ViewModel() {
 
@@ -52,14 +57,33 @@ class CloudModelsViewModel @Inject constructor(
      *
      * Saving an unusable key is worse than refusing it: the failure would otherwise surface much
      * later, inside whichever AI feature the user tried next.
+     *
+     * @param customEndpoint Endpoint, model and headers typed into a custom provider's card. They
+     * are written before verification, because verification resolves the endpoint from settings.
      */
-    fun saveApiKey(provider: LlmProvider, key: String) {
+    fun saveApiKey(
+        provider: LlmProvider,
+        key: String,
+        customEndpoint: CustomEndpointInput = CustomEndpointInput.EMPTY,
+    ) {
         val trimmedKey = key.trim()
         if (trimmedKey.isEmpty()) return
 
         setState(provider, VerificationState.Loading)
 
+        if (provider == LlmProvider.Custom && isIncomplete(customEndpoint)) {
+            setState(
+                provider,
+                VerificationState.Error(appContext.getString(R.string.custom_api_incomplete))
+            )
+            return
+        }
+
         viewModelScope.launch {
+            if (provider == LlmProvider.Custom) {
+                storeCustomEndpoint(customEndpoint)
+            }
+
             runVerification(provider, trimmedKey) {
                 saveApiKeyUseCase(provider, trimmedKey)
             }
@@ -77,6 +101,14 @@ class CloudModelsViewModel @Inject constructor(
         setState(provider, VerificationState.Loading)
 
         viewModelScope.launch {
+            if (provider == LlmProvider.Custom && isSavedEndpointIncomplete()) {
+                setState(
+                    provider,
+                    VerificationState.Error(appContext.getString(R.string.custom_api_incomplete))
+                )
+                return@launch
+            }
+
             val key = apiKeyRepository.getKey(provider)?.takeIf { it.isNotBlank() }
 
             if (key == null) {
@@ -117,6 +149,21 @@ class CloudModelsViewModel @Inject constructor(
                 )
             )
         }
+    }
+
+    private fun isIncomplete(input: CustomEndpointInput): Boolean =
+        input.baseUrl.isBlank() || input.model.isBlank()
+
+    private suspend fun isSavedEndpointIncomplete(): Boolean {
+        val baseUrl = settingsRepository.getString(SettingsKeys.AiCustomBaseUrl).first()
+        val model = settingsRepository.getString(SettingsKeys.AiCustomModel).first()
+        return baseUrl.isBlank() || model.isBlank()
+    }
+
+    private suspend fun storeCustomEndpoint(input: CustomEndpointInput) {
+        settingsRepository.setString(SettingsKeys.AiCustomBaseUrl, input.baseUrl.trim())
+        settingsRepository.setString(SettingsKeys.AiCustomModel, input.model.trim())
+        settingsRepository.setString(SettingsKeys.AiCustomHeaders, input.headers.trim())
     }
 
     private fun setState(provider: LlmProvider, state: VerificationState) {

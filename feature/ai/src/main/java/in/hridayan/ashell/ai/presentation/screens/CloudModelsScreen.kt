@@ -104,7 +104,9 @@ fun CloudModelsScreen(
                             hasKey = hasKey,
                             verificationState = verificationStates[provider.id]
                                 ?: VerificationState.Idle,
-                            onSaveApiKey = { key -> viewModel.saveApiKey(provider, key) },
+                            onSaveApiKey = { key, customEndpoint ->
+                                viewModel.saveApiKey(provider, key, customEndpoint)
+                            },
                             onDeleteApiKey = { viewModel.deleteApiKey(provider) },
                             onVerifyApiKey = { viewModel.verifyKey(provider) },
                         )

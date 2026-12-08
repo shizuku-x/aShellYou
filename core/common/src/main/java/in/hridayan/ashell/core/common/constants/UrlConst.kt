@@ -47,4 +47,18 @@ object UrlConst {
     const val URL_GROQ_CONSOLE = "console.groq.com"
     const val URL_OPENROUTER_API_KEY = "https://openrouter.ai/settings/keys"
     const val URL_OPENROUTER = "openrouter.ai"
+    const val URL_OPENAI_CHAT_COMPLETIONS =
+        "https://platform.openai.com/docs/api-reference/chat"
+    const val URL_OPENAI_COMPATIBLE = "OpenAI-compatible"
+
+    const val URL_DEEPSEEK_API_KEY = "https://platform.deepseek.com/api_keys"
+    const val URL_DEEPSEEK_CONSOLE = "platform.deepseek.com"
+    const val URL_QWEN_API_KEY = "https://bailian.console.aliyun.com/?apiKey=1"
+    const val URL_QWEN_CONSOLE = "bailian.console.aliyun.com"
+    const val URL_GLM_API_KEY = "https://open.bigmodel.cn/usercenter/apikeys"
+    const val URL_GLM_CONSOLE = "open.bigmodel.cn"
+    const val URL_KIMI_API_KEY = "https://platform.moonshot.cn/console/api-keys"
+    const val URL_KIMI_CONSOLE = "platform.moonshot.cn"
+    const val URL_SILICONFLOW_API_KEY = "https://cloud.siliconflow.cn/account/ak"
+    const val URL_SILICONFLOW_CONSOLE = "cloud.siliconflow.cn"
 }

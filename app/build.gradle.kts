@@ -27,7 +27,7 @@ android {
     val flavorFDroid = "fdroid"
 
     defaultConfig {
-        applicationId = "in.hridayan.ashell"
+        applicationId = "in.shizuku.ashellyou"
         minSdk = 28
         targetSdk = 37
         versionCode = 66
@@ -80,7 +80,9 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            // No applicationIdSuffix: this fork ships its debug builds under the same id as the
+            // release build (in.shizuku.ashellyou), so an APK built by CI installs alongside
+            // nothing else and does not need a keystore to be usable.
             versionNameSuffix = "-debug"
         }
 

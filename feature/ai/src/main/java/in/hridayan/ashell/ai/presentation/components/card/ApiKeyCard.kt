@@ -32,9 +32,11 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -56,9 +58,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import `in`.hridayan.ashell.ai.presentation.model.ApiKeyHelp
+import `in`.hridayan.ashell.ai.presentation.model.CustomEndpointInput
 import `in`.hridayan.ashell.ai.presentation.model.apiKeyHelpFor
 import `in`.hridayan.ashell.ai.presentation.viewmodel.VerificationState
 import `in`.hridayan.ashell.core.common.domain.provider.LlmProvider
+import `in`.hridayan.ashell.core.common.settings.LocalSettings
+import `in`.hridayan.ashell.core.common.settings.SettingsKeys
 import `in`.hridayan.ashell.core.presentation.components.card.CustomCard
 import `in`.hridayan.ashell.core.presentation.components.haptic.withHaptic
 import `in`.hridayan.ashell.core.presentation.components.text.BulletPointsTextLayout
@@ -76,12 +81,14 @@ fun ApiKeyCard(
     provider: LlmProvider,
     hasKey: Boolean,
     verificationState: VerificationState,
-    onSaveApiKey: (String) -> Unit,
+    onSaveApiKey: (String, CustomEndpointInput) -> Unit,
     onDeleteApiKey: () -> Unit,
     onVerifyApiKey: () -> Unit,
 ) {
     var isExpanded by rememberSaveable(provider.id) { mutableStateOf(false) }
     val help = apiKeyHelpFor(provider)
+    val isCustom = provider == LlmProvider.Custom
+    val endpointInput = rememberCustomEndpointInput(provider)
 
     CustomCard(modifier = modifier) {
         Column(
@@ -103,17 +110,142 @@ fun ApiKeyCard(
                     onDeleteApiKey = onDeleteApiKey,
                     onVerifyApiKey = onVerifyApiKey,
                 )
+
+                if (isCustom) {
+                    Spacer(Modifier.height(12.dp))
+                    CustomEndpointSummary()
+                }
             } else {
+                if (isCustom) {
+                    CustomEndpointInputs(state = endpointInput)
+                    Spacer(Modifier.height(12.dp))
+                }
+
                 InputKeySection(
                     provider = provider,
                     verificationState = verificationState,
-                    onSaveApiKey = onSaveApiKey,
+                    onSaveApiKey = { key -> onSaveApiKey(key, endpointInput.value) },
                 )
             }
 
             if (isExpanded) ApiKeyHelpSection(help = help)
         }
     }
+}
+
+/**
+ * Holds the three endpoint fields while the card is being filled in.
+ *
+ * The saved values are only read once, as the initial text: after that the fields belong to the user
+ * until the key is saved, so a settings emission cannot overwrite what they are typing.
+ */
+@Stable
+private class CustomEndpointInputState(initial: CustomEndpointInput) {
+    var baseUrl by mutableStateOf(initial.baseUrl)
+    var model by mutableStateOf(initial.model)
+    var headers by mutableStateOf(initial.headers)
+
+    val value: CustomEndpointInput
+        get() = CustomEndpointInput(
+            baseUrl = baseUrl.trim(),
+            model = model.trim(),
+            headers = headers.trim(),
+        )
+}
+
+@Composable
+private fun rememberCustomEndpointInput(provider: LlmProvider): CustomEndpointInputState {
+    val settings = LocalSettings.current
+    val initial = if (provider == LlmProvider.Custom) {
+        CustomEndpointInput(
+            baseUrl = settings[SettingsKeys.AiCustomBaseUrl],
+            model = settings[SettingsKeys.AiCustomModel],
+            headers = settings[SettingsKeys.AiCustomHeaders],
+        )
+    } else {
+        CustomEndpointInput.EMPTY
+    }
+
+    return remember(provider.id) { CustomEndpointInputState(initial) }
+}
+
+@Composable
+private fun CustomEndpointInputs(state: CustomEndpointInputState) {
+    OutlinedTextField(
+        value = state.baseUrl,
+        onValueChange = { state.baseUrl = it },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.custom_api_endpoint)) },
+        placeholder = { Text(stringResource(R.string.custom_api_endpoint_placeholder)) },
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Uri,
+            imeAction = ImeAction.Next
+        ),
+        singleLine = true,
+    )
+
+    Spacer(Modifier.height(10.dp))
+
+    OutlinedTextField(
+        value = state.model,
+        onValueChange = { state.model = it },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.custom_api_model)) },
+        placeholder = { Text(stringResource(R.string.custom_api_model_placeholder)) },
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Next
+        ),
+        singleLine = true,
+    )
+
+    Spacer(Modifier.height(10.dp))
+
+    OutlinedTextField(
+        value = state.headers,
+        onValueChange = { state.headers = it },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.custom_api_headers)) },
+        placeholder = { Text(stringResource(R.string.custom_api_headers_placeholder)) },
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Next
+        ),
+        minLines = 2,
+        maxLines = 4,
+    )
+}
+
+/**
+ * Shows the endpoint and model currently saved for a configured custom provider, so the values in
+ * force are visible without reopening the fields.
+ */
+@Composable
+private fun CustomEndpointSummary() {
+    val settings = LocalSettings.current
+    val endpoint = settings[SettingsKeys.AiCustomBaseUrl]
+    val model = settings[SettingsKeys.AiCustomModel]
+
+    val endpointLabel = if (endpoint.isBlank()) {
+        stringResource(R.string.custom_api_endpoint_unset)
+    } else {
+        endpoint
+    }
+    val modelLabel = if (model.isBlank()) {
+        stringResource(R.string.custom_api_model_unset)
+    } else {
+        model
+    }
+
+    Text(
+        modifier = Modifier.fillMaxWidth(),
+        text = stringResource(R.string.custom_api_summary, endpointLabel, modelLabel),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

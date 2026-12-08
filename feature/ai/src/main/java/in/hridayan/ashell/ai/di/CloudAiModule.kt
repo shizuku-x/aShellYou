@@ -8,6 +8,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import `in`.hridayan.ashell.ai.data.remote.GeminiProviderClient
 import `in`.hridayan.ashell.ai.data.remote.catalog.LlmModelCatalogImpl
+import `in`.hridayan.ashell.ai.data.remote.custom.CustomProviderConfigSource
 import `in`.hridayan.ashell.ai.data.remote.openai.OpenAiCompatibleConfig
 import `in`.hridayan.ashell.ai.data.remote.openai.OpenAiCompatibleProviderClient
 import `in`.hridayan.ashell.ai.data.repository.CloudAnalysisRepositoryImpl
@@ -74,18 +75,43 @@ object CloudAiModule {
     @Singleton
     fun provideLlmProviderClientMap(
         gemini: GeminiProviderClient,
+        customConfigSource: CustomProviderConfigSource,
         httpClient: HttpClient,
     ): Map<LlmProvider, @JvmSuppressWildcards LlmProviderClient> =
         mapOf<LlmProvider, LlmProviderClient>(
             LlmProvider.Gemini to gemini,
             LlmProvider.Groq to OpenAiCompatibleProviderClient(
                 httpClient,
-                OpenAiCompatibleConfig.Groq
-            ),
+                LlmProvider.Groq,
+            ) { OpenAiCompatibleConfig.Groq },
             LlmProvider.OpenRouter to OpenAiCompatibleProviderClient(
                 httpClient,
-                OpenAiCompatibleConfig.OpenRouter
-            ),
+                LlmProvider.OpenRouter,
+            ) { OpenAiCompatibleConfig.OpenRouter },
+            LlmProvider.DeepSeek to OpenAiCompatibleProviderClient(
+                httpClient,
+                LlmProvider.DeepSeek,
+            ) { OpenAiCompatibleConfig.DeepSeek },
+            LlmProvider.Qwen to OpenAiCompatibleProviderClient(
+                httpClient,
+                LlmProvider.Qwen,
+            ) { OpenAiCompatibleConfig.Qwen },
+            LlmProvider.Glm to OpenAiCompatibleProviderClient(
+                httpClient,
+                LlmProvider.Glm,
+            ) { OpenAiCompatibleConfig.Glm },
+            LlmProvider.Kimi to OpenAiCompatibleProviderClient(
+                httpClient,
+                LlmProvider.Kimi,
+            ) { OpenAiCompatibleConfig.Kimi },
+            LlmProvider.SiliconFlow to OpenAiCompatibleProviderClient(
+                httpClient,
+                LlmProvider.SiliconFlow,
+            ) { OpenAiCompatibleConfig.SiliconFlow },
+            LlmProvider.Custom to OpenAiCompatibleProviderClient(
+                httpClient,
+                LlmProvider.Custom,
+            ) { customConfigSource.current() },
         )
 
     @Provides

@@ -48,10 +48,15 @@ private const val STREAM_REQUEST_TIMEOUT_MS = 300_000L
  */
 internal class OpenAiCompatibleProviderClient(
     private val httpClient: HttpClient,
-    private val config: OpenAiCompatibleConfig,
+    override val provider: LlmProvider,
+    private val configSource: OpenAiCompatibleConfigSource,
 ) : LlmProviderClient {
 
-    override val provider: LlmProvider = config.provider
+    /**
+     * Read per request: the custom endpoint's URL and headers come from settings and may have
+     * changed since the previous call.
+     */
+    private suspend fun config(): OpenAiCompatibleConfig = configSource.current()
 
     override suspend fun complete(
         model: String,
@@ -135,12 +140,13 @@ internal class OpenAiCompatibleProviderClient(
         onEvent: suspend (LlmStreamEvent) -> Unit,
     ) {
         try {
-            httpClient.preparePost(config.chatCompletionsUrl) {
+            val resolved = config()
+            httpClient.preparePost(resolved.chatCompletionsUrl) {
                 timeout {
                     socketTimeoutMillis = STREAM_SOCKET_TIMEOUT_MS
                     requestTimeoutMillis = STREAM_REQUEST_TIMEOUT_MS
                 }
-                applyCommonHeaders(apiKey)
+                applyCommonHeaders(apiKey, resolved)
                 setBody(request)
             }.execute { response ->
                 if (response.status != HttpStatusCode.OK) {
@@ -172,9 +178,10 @@ internal class OpenAiCompatibleProviderClient(
             thinkingLevel = thinkingLevel,
         )
 
+        val resolved = config()
         val response: HttpResponse = try {
-            httpClient.post(config.chatCompletionsUrl) {
-                applyCommonHeaders(apiKey)
+            httpClient.post(resolved.chatCompletionsUrl) {
+                applyCommonHeaders(apiKey, resolved)
                 setBody(request)
             }
         } catch (e: Exception) {
@@ -210,7 +217,10 @@ internal class OpenAiCompatibleProviderClient(
         reasoning = message?.reasoning?.takeIf { it.isNotBlank() },
     )
 
-    private fun HttpRequestBuilder.applyCommonHeaders(apiKey: String) {
+    private fun HttpRequestBuilder.applyCommonHeaders(
+        apiKey: String,
+        config: OpenAiCompatibleConfig,
+    ) {
         contentType(ContentType.Application.Json)
         header(HttpHeaders.Authorization, "Bearer $apiKey")
         config.extraHeaders.forEach { (name, value) -> header(name, value) }

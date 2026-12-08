@@ -235,6 +235,15 @@ sealed class SettingsKeys<out T>(
     data object AiCloudProvider : SettingsKeys<String>("AI_CLOUD_PROVIDER", "")
     data object AiThinkingLevel : SettingsKeys<String>("AI_THINKING_LEVEL", "auto")
 
+    /** Base URL of a user-supplied OpenAI-compatible endpoint, e.g. `https://api.example.com/v1`. */
+    data object AiCustomBaseUrl : SettingsKeys<String>("AI_CUSTOM_BASE_URL", "")
+
+    /** Model identifier sent to the custom endpoint, verbatim. */
+    data object AiCustomModel : SettingsKeys<String>("AI_CUSTOM_MODEL", "")
+
+    /** Extra request headers for the custom endpoint, one `Name: value` per line. */
+    data object AiCustomHeaders : SettingsKeys<String>("AI_CUSTOM_HEADERS", "")
+
 
     companion object {
         /**

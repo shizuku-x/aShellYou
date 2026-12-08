@@ -49,14 +49,14 @@ private const val STREAM_REQUEST_TIMEOUT_MS = 300_000L
 internal class OpenAiCompatibleProviderClient(
     private val httpClient: HttpClient,
     override val provider: LlmProvider,
-    private val configSource: OpenAiCompatibleConfigSource,
+    private val configSource: suspend () -> OpenAiCompatibleConfig,
 ) : LlmProviderClient {
 
     /**
      * Read per request: the custom endpoint's URL and headers come from settings and may have
      * changed since the previous call.
      */
-    private suspend fun config(): OpenAiCompatibleConfig = configSource.current()
+    private suspend fun config(): OpenAiCompatibleConfig = configSource()
 
     override suspend fun complete(
         model: String,
